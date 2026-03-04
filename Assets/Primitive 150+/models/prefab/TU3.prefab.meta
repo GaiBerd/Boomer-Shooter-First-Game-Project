@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 75cc2393a72916043ba4100c36cd7272
+timeCreated: 1515360115
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 108758
+  packageName: Primitive 150+
+  packageVersion: 2.0
+  assetPath: Assets/Primitive 150+/models/prefab/TU3.prefab
+  uploadId: 613498

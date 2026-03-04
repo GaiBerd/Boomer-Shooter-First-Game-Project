@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 3d44a4d3429c45143b722d8e801a18e2
+timeCreated: 1515359769
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 108758
+  packageName: Primitive 150+
+  packageVersion: 2.0
+  assetPath: Assets/Primitive 150+/models/prefab/B.prefab
+  uploadId: 613498

@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 06e94381a3bbf04459a1c4f27cc91c64
+timeCreated: 1515360096
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 108758
+  packageName: Primitive 150+
+  packageVersion: 2.0
+  assetPath: Assets/Primitive 150+/models/prefab/T4.prefab
+  uploadId: 613498

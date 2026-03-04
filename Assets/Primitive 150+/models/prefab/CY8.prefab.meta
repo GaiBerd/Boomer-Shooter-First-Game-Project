@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 347381337cfd3b14e8b200feb9eea262
+timeCreated: 1515359866
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 108758
+  packageName: Primitive 150+
+  packageVersion: 2.0
+  assetPath: Assets/Primitive 150+/models/prefab/CY8.prefab
+  uploadId: 613498
