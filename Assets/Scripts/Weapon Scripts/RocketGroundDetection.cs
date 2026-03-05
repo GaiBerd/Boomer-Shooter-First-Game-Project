@@ -18,6 +18,12 @@ public class ManualExplosion : MonoBehaviour
 
         foreach (Collider hit in colliders)
         {
+            var health = hit.GetComponentInParent<Health>();
+            if (health != null && hit.gameObject.CompareTag("Enemy"))
+            {
+                health.TakeDamage(1); // Apply damage to the health component
+            }
+
             // 1. Try to find the KCC Example Controller
             var kccController = hit.GetComponent<ExampleCharacterController>();
 
@@ -45,6 +51,7 @@ public class ManualExplosion : MonoBehaviour
         Destroy(gameObject);
     }
 
+    
 
 }
 
