@@ -24,34 +24,41 @@ public class ManualExplosion : MonoBehaviour
                 health.TakeDamage(1); // Apply damage to the health component
             }
 
-            // 1. Try to find the KCC Example Controller
             var kccController = hit.GetComponent<ExampleCharacterController>();
-
             if (kccController != null)
             {
+                // Calculate direction from explosion to player center
                 Vector3 dir = hit.transform.position - transform.position;
-                float proximity = 1f - (dir.magnitude / explosionRadius);
+                float distance = dir.magnitude;
 
-                // Boost the Y slightly so the player actually "pops" into the air
-                dir.y += 0.5f;
+                // Normalize proximity (1 at center, 0 at edge)
+                float proximity = Mathf.Clamp01(1f - (distance / explosionRadius));
 
-                Vector3 explosionVel = dir.normalized * (explosionForce * proximity);
+                // THE SECRET SAUCE: 
+                // We want the force to be mostly UP if the player is near the explosion
+                // This creates the "Rocket Jump" effect.
+                dir.y += 0.8f; // Increase the vertical bias
+                dir = dir.normalized;
+
+                // Apply the force scaled by proximity
+                // We use a high multiplier because KCC impulses need to be strong
+                Vector3 explosionVel = dir * (explosionForce * proximity);
+
                 kccController.AddExplosionVelocity(explosionVel);
             }
 
-            // 2. Standard Rigidbody support for boxes/barrels
+            // Standard physics for props
             Rigidbody rb = hit.GetComponent<Rigidbody>();
-            if (rb != null)
+            if (rb != null && !hit.CompareTag("Player"))
             {
-                rb.AddExplosionForce(explosionForce * 20f, transform.position, explosionRadius);
+                rb.AddExplosionForce(explosionForce * 10f, transform.position, explosionRadius);
             }
         }
 
-        //if (explosionEffect) Instantiate(explosionEffect, transform.position, Quaternion.identity);
         Destroy(gameObject);
     }
 
-    
+
 
 }
 

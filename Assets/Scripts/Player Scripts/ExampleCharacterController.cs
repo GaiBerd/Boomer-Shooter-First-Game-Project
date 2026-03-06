@@ -294,72 +294,80 @@ namespace KinematicCharacterController.Examples
             {
                 case CharacterState.Default:
                     {
-                        // Ground movement
+                        // 1. Calculate our "Wish" direction and speed based on player input
+                        Vector3 wishDir = _moveInputVector.normalized;
+                        float wishSpeed = _moveInputVector.magnitude;
+
+                        // --- GROUND MOVEMENT (Source Engine Style Friction & Acceleration) ---
                         if (Motor.GroundingStatus.IsStableOnGround)
                         {
-                            float currentVelocityMagnitude = currentVelocity.magnitude;
+                            wishSpeed *= MaxStableMoveSpeed;
 
+                            // Reorient velocity to be tangent to the floor slope (KCC standard)
                             Vector3 effectiveGroundNormal = Motor.GroundingStatus.GroundNormal;
+                            currentVelocity = Motor.GetDirectionTangentToSurface(currentVelocity, effectiveGroundNormal) * currentVelocity.magnitude;
 
-                            // Reorient velocity on slope
-                            currentVelocity = Motor.GetDirectionTangentToSurface(currentVelocity, effectiveGroundNormal) * currentVelocityMagnitude;
-
-                            // Calculate target velocity
-                            Vector3 inputRight = Vector3.Cross(_moveInputVector, Motor.CharacterUp);
-                            Vector3 reorientedInput = Vector3.Cross(effectiveGroundNormal, inputRight).normalized * _moveInputVector.magnitude;
-                            Vector3 targetMovementVelocity = reorientedInput * MaxStableMoveSpeed;
-
-                            // Smooth movement Velocity
-                            currentVelocity = Vector3.Lerp(currentVelocity, targetMovementVelocity, 1f - Mathf.Exp(-StableMovementSharpness * deltaTime));
-                        }
-                        // Air movement
-                        else
-                        {
-                            // Add move input
-                            if (_moveInputVector.sqrMagnitude > 0f)
+                            // Apply Quake-style Ground Friction
+                            float currentSpeed = currentVelocity.magnitude;
+                            if (currentSpeed > 0f)
                             {
-                                Vector3 addedVelocity = _moveInputVector * AirAccelerationSpeed * deltaTime;
+                                // If we are moving very slowly, we use a minimum "stop speed" to snap to a halt
+                                float stopSpeed = 5f;
+                                float frictionThreshold = Mathf.Max(currentSpeed, stopSpeed);
 
-                                Vector3 currentVelocityOnInputsPlane = Vector3.ProjectOnPlane(currentVelocity, Motor.CharacterUp);
+                                // We are repurposing 'StableMovementSharpness' as our Friction Multiplier here
+                                float drop = frictionThreshold * StableMovementSharpness * deltaTime;
 
-                                // Limit air velocity from inputs
-                                if (currentVelocityOnInputsPlane.magnitude < MaxAirMoveSpeed)
-                                {
-                                    // clamp addedVel to make total vel not exceed max vel on inputs plane
-                                    Vector3 newTotal = Vector3.ClampMagnitude(currentVelocityOnInputsPlane + addedVelocity, MaxAirMoveSpeed);
-                                    addedVelocity = newTotal - currentVelocityOnInputsPlane;
-                                }
-                                else
-                                {
-                                    // Make sure added vel doesn't go in the direction of the already-exceeding velocity
-                                    if (Vector3.Dot(currentVelocityOnInputsPlane, addedVelocity) > 0f)
-                                    {
-                                        addedVelocity = Vector3.ProjectOnPlane(addedVelocity, currentVelocityOnInputsPlane.normalized);
-                                    }
-                                }
+                                float newSpeed = currentSpeed - drop;
+                                if (newSpeed < 0f) newSpeed = 0f;
+                                newSpeed /= currentSpeed;
 
-                                // Prevent air-climbing sloped walls
-                                if (Motor.GroundingStatus.FoundAnyGround)
-                                {
-                                    if (Vector3.Dot(currentVelocity + addedVelocity, addedVelocity) > 0f)
-                                    {
-                                        Vector3 perpenticularObstructionNormal = Vector3.Cross(Vector3.Cross(Motor.CharacterUp, Motor.GroundingStatus.GroundNormal), Motor.CharacterUp).normalized;
-                                        addedVelocity = Vector3.ProjectOnPlane(addedVelocity, perpenticularObstructionNormal);
-                                    }
-                                }
-
-                                // Apply added velocity
-                                currentVelocity += addedVelocity;
+                                currentVelocity *= newSpeed; // Apply the friction drop
                             }
 
-                            // Gravity
+                            // Apply Quake-style Ground Acceleration
+                            float currentProjectedSpeed = Vector3.Dot(currentVelocity, wishDir);
+                            float addSpeed = wishSpeed - currentProjectedSpeed;
+
+                            if (addSpeed > 0f)
+                            {
+                                // 10f is a standard Source engine ground acceleration value. 
+                                // You can expose this as a public float if you want to tweak it!
+                                float accelSpeed = 10f * MaxStableMoveSpeed * deltaTime;
+                                if (accelSpeed > addSpeed) accelSpeed = addSpeed;
+
+                                currentVelocity += wishDir * accelSpeed;
+                            }
+                        }
+                        // --- AIR MOVEMENT (Air Strafing, Zero Drag) ---
+                        else
+                        {
+                            wishSpeed *= MaxAirMoveSpeed;
+
+                            // Project current velocity onto the direction we want to go
+                            float currentProjectedSpeed = Vector3.Dot(currentVelocity, wishDir);
+
+                            // How much more speed are we allowed to add in this direction?
+                            float addSpeed = wishSpeed - currentProjectedSpeed;
+
+                            if (addSpeed > 0f)
+                            {
+                                // The magic Source engine air acceleration formula
+                                float accelSpeed = AirAccelerationSpeed * wishSpeed * deltaTime;
+
+                                // Clamp it so we don't accidentally exceed our max air speed
+                                if (accelSpeed > addSpeed) accelSpeed = addSpeed;
+
+                                currentVelocity += wishDir * accelSpeed;
+                            }
+
+                            // Apply Gravity
                             currentVelocity += Gravity * deltaTime;
 
-                            // Drag
-                            currentVelocity *= (1f / (1f + (Drag * deltaTime)));
+                            // NOTE: Linear drag has been completely removed to preserve rocket jumps!
                         }
 
-                        // Handle jumping
+                        // --- JUMPING LOGIC (Preserved from your original code) ---
                         _jumpedThisFrame = false;
                         _timeSinceJumpRequested += deltaTime;
                         if (_jumpRequested)
@@ -375,7 +383,6 @@ namespace KinematicCharacterController.Examples
                                 }
 
                                 // Makes the character skip ground probing/snapping on its next update. 
-                                // If this line weren't here, the character would remain snapped to the ground when trying to jump. Try commenting this line out and see.
                                 Motor.ForceUnground();
 
                                 // Add to the return velocity and reset jump state
@@ -387,12 +394,13 @@ namespace KinematicCharacterController.Examples
                             }
                         }
 
-                        // Take into account additive velocity
+                        // --- EXTERNAL IMPULSES (Rocket Jumping / Explosions) ---
                         if (_internalVelocityAdd.sqrMagnitude > 0f)
                         {
                             currentVelocity += _internalVelocityAdd;
                             _internalVelocityAdd = Vector3.zero;
                         }
+
                         break;
                     }
             }
