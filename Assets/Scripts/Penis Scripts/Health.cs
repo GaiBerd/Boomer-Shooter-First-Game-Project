@@ -21,11 +21,11 @@ public class Health : MonoBehaviour
               isDead = true;
               Die();
          }
-        else if (currentHealth > 0) 
-        {
-            currentHealth -= amount;
-            Debug.Log(gameObject.name + " took damage. Current health: " + currentHealth);
-        }
+            else
+            {
+                currentHealth -= amount;
+                Debug.Log(gameObject.name + " took damage. Current health: " + currentHealth);
+            }
     }    
 
     void Die()

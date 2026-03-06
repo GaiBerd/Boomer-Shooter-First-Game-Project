@@ -4,7 +4,7 @@ public class EnemyBehaviour : MonoBehaviour
 {
     public LayerMask DetectionMask;
 
-    public Transform Eyes; 
+    public Transform Eyes; // Drag the "Eyes" child object here in the Inspector
     public float DetectionRange = 10f;
     public float DetectionAngle = 45f;
     public float ForgetTime = 100f; // How many seconds to remember after LOS is lost
@@ -21,7 +21,7 @@ public class EnemyBehaviour : MonoBehaviour
 
     void Update()
     {
-        // 1. Calculate Detection logic.
+        // 1. Calculate Detection logic as you already are...
         Vector3 directionToPlayer = (target.position - Eyes.position).normalized;
         float distanceToPlayer = Vector3.Distance(Eyes.position, target.position);
         float angleToPlayer = Vector3.Angle(Eyes.forward, directionToPlayer);
@@ -35,17 +35,17 @@ public class EnemyBehaviour : MonoBehaviour
             if (hit.transform.CompareTag("Player")) isNotHidden = true;
         }
 
-        // 2. Memory Logic
+        // 2. NEW: Memory Logic
         if (isInVision && isInAttackRange && isNotHidden)
         {
-            // Player is actively seen, Refresh the timer.
+            // Player is actively seen! Refresh the timer.
             IsPlayerDetected = true;
             forgetTimer = ForgetTime;
             Debug.DrawLine(Eyes.position, target.position, Color.green);
         }
         else
         {
-            // Player is NOT currently seen. Start countdown.
+            // Player is NOT currently seen. Start the countdown.
             if (forgetTimer > 0)
             {
                 forgetTimer -= Time.deltaTime;
